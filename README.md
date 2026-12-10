@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.9 — Realism Edition**
+**Version 0.10 — Cinematic Detail**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -60,3 +60,9 @@ RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversi
 - Adds optional photographic PBR color, OpenGL normal and roughness maps from Poly Haven at 1K resolution. Selected assets: [Metal Plate](https://polyhaven.com/a/metal_plate), [Wood Planks](https://polyhaven.com/a/wood_planks), [Rock Boulder Cracked](https://polyhaven.com/a/rock_boulder_cracked), CC0. Browser loads them from the public CDN; built-in textures remain available if a request fails. The menu shows confirmed loaded sets. Live CDN requests and actual rendered quality have not been verified on Safari.
 - Moving directional shadows, 512/1024 shadow map resolutions in Balanced/High; low disables shadows and optional atmospheric particles. Higher-detail rocky geometry, cinematic lighting, procedural cloud cover and particles, water/acid surface shader with Fresnel-like reflection and foam, lava shader with animated turbulence and distance fog. These are approximations, not ray-traced reflections or full fluid simulation.
 - Keeps the three selectable missions, exercise schedules and the existing separate Mars link. Syntax, static DOM identifiers and 18 timeline combinations checked. Actual visual quality, shader compilation, asset downloads and sustained device FPS require real browser testing. No video export in this release.
+
+## V0.10 — Cinematic Detail
+- Optional 1K glTF models from Poly Haven: [Barrel 03](https://polyhaven.com/a/barrel_03), [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01), [Boulder 01](https://polyhaven.com/a/boulder_01). CC0 source assets; metadata-based download limits when metadata is available, triangle budgets, timeouts and procedural fallback. External asset download and rendering not yet verified in Safari.
+- Beveled industrial armor and structural elements, additional pipes, seams, robot joints, alien shell plates, pirate clothing and facial details. Imported assets reuse geometry and materials. Procedural characters remain stylized.
+- Adaptive internal resolution for Balanced and High, with sustained low-FPS detection and recovery, preserving gameplay timeline. LOW omits optional model clones. Resolution scale may decrease to 65% of its selected starting value; no guaranteed frame rate.
+- Preserves three selectable missions and separate Mars mission link. Syntax, static DOM identifiers and all 18 timeline combinations checked; real browser, GPU shader compilation, asset downloads and visual quality still require target-device tests. Direct video export not implemented.
