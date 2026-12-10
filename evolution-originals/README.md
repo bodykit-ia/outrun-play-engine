@@ -1,0 +1,2 @@
+# Original OUTRUN avatar art
+Derived exclusively from the supplied OUTRUN_MOVEMENTS_01-10.zip and OUTRUN_MOVEMENTS_11-20.zip. Cropped to remove card number and lower caption; mobile WebP copies resized to at most 118 x 172. Static illustrations, not skeletal animation. DUCK uses the original squat/crouch image; the slide-under card is not used. Dodge directions share the original left/right card, with right-side mirroring in the HUD. Full-quality originals remain in the supplied ZIPs.

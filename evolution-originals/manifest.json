@@ -1,0 +1,11 @@
+{
+  "RUN": "evolution-originals/01_RUN_IN_PLACE.webp",
+  "JUMP": "evolution-originals/17_JUMP_OVER.webp",
+  "DODGE": "evolution-originals/16_DODGE_LEFT_RIGHT.webp",
+  "DODGE LEFT": "evolution-originals/16_DODGE_LEFT_RIGHT.webp",
+  "DODGE RIGHT": "evolution-originals/16_DODGE_LEFT_RIGHT.webp",
+  "DUCK": "evolution-originals/05_SQUAT.webp",
+  "SQUAT": "evolution-originals/05_SQUAT.webp",
+  "PUNCH": "evolution-originals/13_PUNCH_COMBO.webp",
+  "UPPERCUT": "evolution-originals/14_UPPERCUT.webp"
+}
