@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.10 — Cinematic Detail**
+**Version 0.11 — Immersive Lighting**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -66,3 +66,9 @@ RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversi
 - Beveled industrial armor and structural elements, additional pipes, seams, robot joints, alien shell plates, pirate clothing and facial details. Imported assets reuse geometry and materials. Procedural characters remain stylized.
 - Adaptive internal resolution for Balanced and High, with sustained low-FPS detection and recovery, preserving gameplay timeline. LOW omits optional model clones. Resolution scale may decrease to 65% of its selected starting value; no guaranteed frame rate.
 - Preserves three selectable missions and separate Mars mission link. Syntax, static DOM identifiers and all 18 timeline combinations checked; real browser, GPU shader compilation, asset downloads and visual quality still require target-device tests. Direct video export not implemented.
+
+## V0.11 — Immersive Lighting
+- Twelve architectural layouts (four per existing world), selected deterministically in blocks of eight track segments. Existing arenas and episode timelines are retained; decorative objects are kept outside the central running lane. The HUD identifies the active layout.
+- Optional 1K HDRI environment maps from Poly Haven, CC0: [Machine Shop 01](https://polyhaven.com/a/machine_shop_01), [Workshop](https://polyhaven.com/a/workshop), [Kloppenheim 07 Pure Sky](https://polyhaven.com/a/kloppenheim_07_puresky). RGBE loader and PMREM environment conversion with original procedural fallback. External assets have not been loaded or visually verified in a browser during development.
+- Simulated volumetric light cones, optional screen-space glow and subtle vignette in HIGH, automatically disabled at lower render scale; no ray tracing, real volumetric scattering or guaranteed frame rate. LOW and BALANCED avoid the full-size postprocess render target.
+- Syntax, HTML identifiers, all 18 existing exercise timelines and layout coverage checked. Separate Mars link and older engine files preserved. Actual WebGL compilation and device performance still require Safari testing; direct MP4 export is not implemented.
