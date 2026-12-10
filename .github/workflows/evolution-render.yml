@@ -6,15 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: Render final MP4s (requires verified original avatar manifest)
+        description: Render both complete MP4s
         type: boolean
-        default: false
+        default: true
 permissions:
   contents: read
+concurrency:
+  group: evolution-render-3-2
+  cancel-in-progress: true
 jobs:
-  capture:
+  smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,30 +26,91 @@ jobs:
       - name: Static checks
         run: |
           node --check engine-3.2-evolution.js
+          node --check evolution-capture-ui.js
           node --check evolution-render.mjs
-      - name: Install browser and encoder
+      - name: Install browser
         run: |
           npm install --no-save playwright@1.51.1
           npx playwright install --with-deps chromium
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-      - name: Browser smoke tests
+      - name: Verify actual browser frames and original avatars
         run: node evolution-render.mjs --smoke
-      - name: Render final episode
-        if: inputs.full
+      - name: Save actual captured sample frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evolution-smoke-frames
+          path: artifacts/smoke-*.jpg
+          if-no-files-found: warn
+  render:
+    needs: smoke
+    if: github.event_name == 'push' || inputs.full == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        start: [0,30,60,90,120,150,180,210,240,270]
+    env:
+      EVOLUTION_START: ${{ matrix.start }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install rendering tools
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Render and validate 1800 frames
         run: node evolution-render.mjs
-      - name: Verify decoded MP4s
-        if: inputs.full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evolution-segment-${{ matrix.start }}
+          path: artifacts/segment-*.mp4
+          compression-level: 0
+          if-no-files-found: error
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: evolution-segment-*
+          merge-multiple: true
+          path: segments
+      - name: Assemble both versions
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          mkdir -p artifacts
+          test "$(find segments -name 'segment-*.mp4' | wc -l)" -eq 10
+          for f in $(find segments -name 'segment-*.mp4' | sort); do printf "file '%s'\n" "$PWD/$f"; done > segments.txt
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i segments.txt -c copy -movflags +faststart artifacts/OUTRUN_ENGINE_3_2_EVOLUTION_HQ.mp4
+          ffmpeg -hide_banner -loglevel error -y -i artifacts/OUTRUN_ENGINE_3_2_EVOLUTION_HQ.mp4 -an -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -profile:v high -level 4.2 -movflags +faststart artifacts/OUTRUN_ENGINE_3_2_EVOLUTION_IPHONE.mp4
+      - name: Verify both complete videos
         run: |
           for f in artifacts/*.mp4; do
             ffprobe -v error -show_streams -show_format -of json "$f" > "$f.json"
             python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=d["streams"][0]; assert len(d["streams"])==1; assert s["codec_name"]=="h264"; assert (s["width"],s["height"])==(1920,1080); assert s["avg_frame_rate"]=="60/1"; assert int(s["nb_frames"])==18000; assert abs(float(d["format"]["duration"])-300)<0.001' "$f.json"
             ffmpeg -v error -xerror -i "$f" -f null -
           done
-      - name: Upload diagnostics and verified outputs
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: EVOLUTION-PROTOCOL-3.2
+          name: EVOLUTION-PROTOCOL-3.2-VERIFIED-MP4
           path: artifacts/
-          if-no-files-found: ignore
+          compression-level: 0
+          if-no-files-found: error
+      - name: Publish direct MP4 downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="evolution-3.2"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "${{ github.sha }}" --title "OUTRUN ENGINE 3.2 — EVOLUTION PROTOCOL" --notes "Verified 300-second silent Full HD 60 fps H.264 episode, with original avatar artwork. Both versions use the same rendered frames."
+          fi
+          gh release upload "$tag" artifacts/*.mp4 artifacts/*.json --clobber
