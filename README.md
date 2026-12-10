@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.3 — Reactor Escape**
+**Version 0.4 — Inferno Skybridge**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -27,3 +27,9 @@ Source is public for prototype hosting; no project license has been granted. Thr
 
 ### Asset credits
 RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversion by Don McCurdy. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/ . Source: https://github.com/mrdoob/three.js/tree/r160/examples/models/gltf/RobotExpressive . Used at resized scale with scripted animation selection. This is a stylized robot, not a photorealistic character.
+
+## V0.4
+- Continuous analytic 3D route with bank-free camera, curves, hills and elevated bridge deck, shared path coordinate frames for props, targets and camera, and exact section boundary geometry.
+- Animated lava plane below the bridge, suspension cables and cavern scenery.
+- Separate circular stationary guardian arena, reactor and illuminated rings. Preserves imported animated robot with fallback.
+- JavaScript syntax checked; numeric route slope and continuity checked for all three durations. Safari WebGL rendering, exercise timing and sustained FPS are not yet verified on-device.
