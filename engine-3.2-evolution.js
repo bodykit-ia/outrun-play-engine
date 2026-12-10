@@ -17,10 +17,27 @@ function chooseEnvironment(id){scene.environment=hdrEnvironments.get(id)?.textur
 async function prepareHDR(id){if($('quality').value==='low')return;const asset=hdriIds[id];if(hdrJobs.has(id))return hdrJobs.get(id);const job=(async()=>{try{let url='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/'+asset+'_1k.hdr';try{const res=await textureDeadline(fetch('https://api.polyhaven.com/files/'+asset),4000);if(res.ok){const meta=await res.json(),f=meta?.hdri?.['1k']?.hdr;if(f?.url?.startsWith('https://dl.polyhaven.org/'))url=f.url;if(f?.size>5*1024*1024)throw Error('HDRI size limit')}}catch(e){if(e.message==='HDRI size limit')throw e}
  const {RGBELoader}=await textureDeadline(import('three/addons/loaders/RGBELoader.js'),6000);const tex=await textureDeadline(new RGBELoader().loadAsync(url),12000);tex.mapping=T.EquirectangularReflectionMapping;const pm=new T.PMREMGenerator(renderer);const rt=pm.fromEquirectangular(tex);tex.dispose();pm.dispose();hdrEnvironments.set(id,rt);if(world===id&&$('quality').value!=='low')chooseEnvironment(id);
  }catch(e){console.warn('HDRI fallback',id,e)}})();hdrJobs.set(id,job);return job}
-function texture(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#777';x.fillRect(0,0,256,256);let seed=491;for(let i=0;i<6000;i++){seed=(seed*1664525+1013904223)>>>0;const a=seed%256;seed=(seed*1664525+1013904223)>>>0;const b=seed%256;const v=90+seed%80;x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(a,b,1+seed%4,1)}x.strokeStyle='#444';x.lineWidth=3;x.strokeRect(2,2,252,252);for(const q of [10,246])for(const w of [10,246]){x.fillStyle='#333';x.beginPath();x.arc(q,w,4,0,Math.PI*2);x.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
+function texture(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#777';x.fillRect(0,0,256,256);let seed=491;for(let i=0;i<16000;i++){seed=(seed*1664525+1013904223)>>>0;const a=(seed>>>8)%512/2;seed=(seed*1664525+1013904223)>>>0;const b=(seed>>>8)%512/2;const v=90+(seed>>>16)%80;x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(a,b,.5+((seed>>>24)%6)/2,.5)}x.strokeStyle='#444';x.lineWidth=3;x.strokeRect(2,2,252,252);for(const q of [10,246])for(const w of [10,246]){x.fillStyle='#333';x.beginPath();x.arc(q,w,4,0,Math.PI*2);x.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
 const metal=surface(0x8795a7,.78,.34),dark=surface(0x18202d,.65,.6),floor=surface(0x8c9aaa,.5,.5),stone=surface(0x65554a,.18,.84),red=surface(0x983722,.6,.35),white=surface(0xf5ecd1,.3,.45);floor.map=texture();floor.bumpMap=floor.map;floor.bumpScale=.035;metal.envMapIntensity=.85;floor.envMapIntensity=.55;dark.envMapIntensity=.5;
-function panelTexture(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#777b80';x.fillRect(0,0,256,256);for(let i=0;i<4;i++){const y=i*64;x.fillStyle='#333840';x.fillRect(0,y,256,3);x.fillStyle='#b9bdbe';x.fillRect(0,y+3,256,1);for(let j=0;j<20;j++){x.fillStyle='rgba(20,25,30,.12)';x.fillRect((j*37+i*19)%256,y+8+(j*13)%48,8+(j%8),1)}}for(let i=0;i<4;i++){const a=i%2?247:9,b=i<2?9:247;x.fillStyle='#333';x.beginPath();x.arc(a,b,4,0,7);x.fill();x.strokeStyle='#bbb';x.stroke()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
-metal.map=panelTexture();metal.bumpMap=metal.map;metal.bumpScale=.018;
+function panelTexture(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#777b80';x.fillRect(0,0,256,256);for(let i=0;i<4;i++){const y=i*64;x.fillStyle='#333840';x.fillRect(0,y,256,3);x.fillStyle='#b9bdbe';x.fillRect(0,y+3,256,1);for(let j=0;j<20;j++){x.fillStyle='rgba(20,25,30,.12)';x.fillRect((j*37+i*19)%256,y+8+(j*13)%48,8+(j%8),1)}}for(let i=0;i<4;i++){const a=i%2?247:9,b=i<2?9:247;x.fillStyle='#333';x.beginPath();x.arc(a,b,4,0,7);x.fill();x.strokeStyle='#bbb';x.stroke()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+metal.map=panelTexture();
+// Generate a tangent-space normal map from the actual procedural height texture.
+function normalFromHeight(tex,strength){
+ const c=tex.image,w=c.width,h=c.height,src=c.getContext('2d').getImageData(0,0,w,h).data;
+ const out=document.createElement('canvas');out.width=w;out.height=h;
+ const ctx=out.getContext('2d'),im=ctx.createImageData(w,h);
+ const v=(x,y)=>src[((y+h)%h*w+(x+w)%w)*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const dx=(v(x+1,y)-v(x-1,y))*strength,dy=(v(x,y+1)-v(x,y-1))*strength;
+  const n=Math.hypot(dx,dy,1),i=(y*w+x)*4;
+  im.data[i]=Math.round(127.5*(1-dx/n));im.data[i+1]=Math.round(127.5*(1+dy/n));im.data[i+2]=Math.round(127.5*(1+1/n));im.data[i+3]=255;
+ }
+ ctx.putImageData(im,0,0);const map=new T.CanvasTexture(out);map.colorSpace=T.NoColorSpace;
+ map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return map;
+}
+metal.normalMap=normalFromHeight(metal.map,1.8);metal.normalScale.set(.65,.65);
+floor.normalMap=normalFromHeight(floor.map,1.3);floor.normalScale.set(.55,.55);floor.bumpMap=null;
+metal.map.anisotropy=floor.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const trim=surface(0x9ca5ad,.85,.27),grate=surface(0x2a3139,.6,.6),warning=surface(0xd0a12a,.4,.6);
 const rockGeo=new T.IcosahedronGeometry(1,3);const rockPos=rockGeo.attributes.position;for(let i=0;i<rockPos.count;i++){const a=rockPos.getX(i),b=rockPos.getY(i),c=rockPos.getZ(i),k=1+.15*Math.sin(a*4.3+b*5.1+c*3.4)+.065*Math.sin(a*13+b*11+c*8)+.035*Math.sin(a*37+b*29+c*17);rockPos.setXYZ(i,a*k,b*k,c*k)}rockGeo.computeVertexNormals();
 
@@ -110,7 +127,7 @@ const portal=mesh(arena,new T.TorusGeometry(3,.19,8,40),cyan,0,3,-15,1,1,1);port
 batchStatic(arena);
 const wood=surface(0x795238,.05,.92),woodDark=surface(0x34251f,.05,.85),brass=surface(0xb78a47,.68,.38),rope=surface(0x9b8666,.04,.94),sail=new T.MeshStandardMaterial({color:0xbab5a0,roughness:.95,side:T.DoubleSide}),ghostMat=surface(0x497e78,.3,.45),hiveMat=surface(0x294637,.4,.37),hiveShell=surface(0x526653,.45,.36),hiveGlow=new T.MeshBasicMaterial({color:0xa7ff63}),ghostGlow=new T.MeshBasicMaterial({color:0x75ffd5});
 const archGeo=new T.TorusGeometry(5,.25,12,36),podGeo=new T.SphereGeometry(1,24,16),ribGeo=new T.TorusGeometry(1,.13,9,24),sailGeo=new T.PlaneGeometry(1,1);
-const alienFloor=surface(0x536e66,.65,.42),pirateFloor=surface(0x8c6441,.04,.88);alienFloor.map=metal.map;pirateFloor.map=floor.map;alienFloor.side=pirateFloor.side=T.DoubleSide;
+const alienFloor=surface(0x536e66,.65,.42),pirateFloor=surface(0x8c6441,.04,.88);alienFloor.map=metal.map;pirateFloor.map=floor.map;alienFloor.normalMap=metal.normalMap;pirateFloor.normalMap=floor.normalMap;alienFloor.normalScale.setScalar(.45);pirateFloor.normalScale.setScalar(.45);alienFloor.side=pirateFloor.side=T.DoubleSide;
 // Photographic PBR maps. Fetch only the selected world's small 1K maps; keep procedural maps if unavailable.
 const textureSets={
  metal_plate:{materials:[floor,metal,alienFloor],normal:.7,tile:[3,3]},
@@ -331,12 +348,45 @@ void main(){vec3 c=texture2D(image,vUv).rgb;vec2 p=pixel*4.;vec3 b=bright(vUv+ve
 const beamGeo=new T.ConeGeometry(1,1,20,1,true),beams=[];
 for(let i=0;i<4;i++){const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint:{value:new T.Color(0x79cfff)},opacity:{value:.1}},vertexShader:'varying vec3 local;void main(){local=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 local;uniform vec3 tint;uniform float opacity;void main(){float y=clamp(.5-local.y,0.,1.);gl_FragColor=vec4(tint,opacity*sin(y*3.14159)*(.65+.35*y));}'});const o=new T.Mesh(beamGeo,m);o.visible=false;scene.add(o);beams.push(o)}
 function updateBeams(t,s,zone){const enabled=$('quality').value!=='low'&&renderScale>.73&&playing;for(let i=0;i<beams.length;i++){const o=beams[i],q=i%2?1:-1,ss=Math.floor(s/16)*16+14+Math.floor(i/2)*18;const f=routeFrame(ss);o.visible=enabled&&ss>s+2;if(!o.visible)continue;const a=positionOn(ss,q*5.2,6.4),b=positionOn(ss+1,q*2.4,.12),dir=a.clone().sub(b);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(worldUp,dir.clone().normalize());o.scale.set(2.1,dir.length(),2.1);o.material.uniforms.tint.value.setHex(currentWorld().lights[zone]);o.material.uniforms.opacity.value=world==='pirate'?.048:.065}}
+// Cinematic path: actual scene normals/depth SSAO, linear HDR bloom, ACES output.
+// The legacy single-pass glow stays available when GPU features/addons fail.
+let cinematic=null,cinematicFailed=false;
+const canHDR=renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float');
+function cinematicActive(){return !!cinematic&&$('quality').value==='high'&&renderScale>.73}
+function shadowResolution(q){return q==='high'?Math.min(2048,renderer.capabilities.maxTextureSize):512}
+async function initCinematic(){
+ if(!canHDR)return;
+ try{
+  const [{EffectComposer},{RenderPass},{SSAOPass},{UnrealBloomPass},{OutputPass}]=await Promise.all([
+   import('three/addons/postprocessing/EffectComposer.js'),
+   import('three/addons/postprocessing/RenderPass.js'),
+   import('three/addons/postprocessing/SSAOPass.js'),
+   import('three/addons/postprocessing/UnrealBloomPass.js'),
+   import('three/addons/postprocessing/OutputPass.js')]);
+  const gl=renderer.getContext();
+  // Query support for half-float MSAA instead of assuming RGBA8 limits apply.
+  let supported=[];try{supported=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[])}catch(e){}
+  const samples=supported.includes(4)?4:supported.includes(2)?2:0;
+  const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:true,stencilBuffer:false,samples});
+  const composer=new EffectComposer(renderer,target);composer.setPixelRatio(1);
+  const base=new RenderPass(scene,camera);
+  const ao=new SSAOPass(scene,camera,1,1,16);ao.kernelRadius=1.5;ao.minDistance=.004;ao.maxDistance=.16;
+  const bloom=new UnrealBloomPass(new T.Vector2(1,1),.34,.40,.82);
+  const output=new OutputPass();
+  composer.addPass(base);composer.addPass(ao);composer.addPass(bloom);composer.addPass(output);
+  cinematic={composer,ao,bloom,samples};resize();
+ }catch(e){cinematicFailed=true;console.warn('Cinematic addons unavailable; using legacy render',e);resize()}
+}
 function renderWorld(){const q=$('quality').value;const post=q==='high'&&renderScale>.73;
  if(!post){renderer.render(scene,camera);return}
+ if(cinematicActive()){
+  try{cinematic.composer.render();return}
+  catch(e){console.warn('Cinematic render failed; reverting',e);cinematic=null;cinematicFailed=true;scene.overrideMaterial=null;renderer.setRenderTarget(null);resize()}
+ }
  renderer.setRenderTarget(postTarget);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCamera)
 }
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const q=$('quality').value;$('shadowState').textContent=q==='low'?'SHADOWS OFF':q==='high'?'SHADOWS · 1024':'SHADOWS · 512';camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio((q==='high'?Math.min(devicePixelRatio,1.65):q==='low'?.75:Math.min(devicePixelRatio,1.15))*renderScale);$('adaptiveState').textContent='RENDER SCALE · '+Math.round(renderScale*100)+'%';renderer.shadowMap.enabled=q!=='low';const size=q==='high'?1024:512;if(sun.shadow.mapSize.x!==size){sun.shadow.mapSize.set(size,size);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}renderer.shadowMap.needsUpdate=true;renderer.setSize(w,h,false);const px=renderer.getDrawingBufferSize(new T.Vector2());const usePost=q==='high'&&renderScale>.73;postTarget.setSize(usePost?Math.max(1,px.x):1,usePost?Math.max(1,px.y):1);postMat.uniforms.pixel.value.set(1/Math.max(1,px.x),1/Math.max(1,px.y));$('fxState').textContent=q==='high'&&renderScale>.73?'CINEMATIC GLOW · ON':'CINEMATIC GLOW · OFF'}
-window.addEventListener('resize',resize);$('quality').addEventListener('change',()=>{renderScale=1;slowWindows=fastWindows=0;modelEpoch++;resize();prepareWorldTextures($('mission').value);prepareProps($('mission').value);if($('quality').value==='low'){scene.environment=fallbackEnvironment;$('hdrState').textContent='HDRI · BUILT-IN'}else{chooseEnvironment(world);prepareHDR($('mission').value)}});resize();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const q=$('quality').value;$('shadowState').textContent=q==='low'?'SHADOWS OFF':'SHADOWS · '+shadowResolution(q);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio((q==='high'?Math.min(devicePixelRatio,1.65):q==='low'?.75:Math.min(devicePixelRatio,1.15))*renderScale);$('adaptiveState').textContent='RENDER SCALE · '+Math.round(renderScale*100)+'%';renderer.shadowMap.enabled=q!=='low';const size=shadowResolution(q);if(sun.shadow.mapSize.x!==size){sun.shadow.mapSize.set(size,size);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}renderer.shadowMap.needsUpdate=true;renderer.setSize(w,h,false);const px=renderer.getDrawingBufferSize(new T.Vector2());const usePost=q==='high'&&renderScale>.73;postTarget.setSize(usePost?Math.max(1,px.x):1,usePost?Math.max(1,px.y):1);postMat.uniforms.pixel.value.set(1/Math.max(1,px.x),1/Math.max(1,px.y));if(cinematic){cinematic.composer.setSize(usePost?Math.max(1,px.x):1,usePost?Math.max(1,px.y):1)}$('fxState').textContent=cinematicActive()?'SSAO · HDR BLOOM · '+(cinematic.samples?cinematic.samples+'× MSAA':'AA OFFSCREEN OFF'):usePost?'LEGACY GLOW · '+(cinematicFailed?'FALLBACK':'ON'):'CINEMATIC FX · OFF'}
+window.addEventListener('resize',resize);$('quality').addEventListener('change',()=>{renderScale=1;slowWindows=fastWindows=0;modelEpoch++;resize();prepareWorldTextures($('mission').value);prepareProps($('mission').value);if($('quality').value==='low'){scene.environment=fallbackEnvironment;$('hdrState').textContent='HDRI · BUILT-IN'}else{chooseEnvironment(world);prepareHDR($('mission').value)}});resize();initCinematic();
 function start(){$('unlockPanel').hidden=true;$('victoryOverlay').hidden=true;world='reactor';prepareWorldTextures(world);prepareProps(world);if($('quality').value==='low'){scene.environment=fallbackEnvironment;$('hdrState').textContent='HDRI · BUILT-IN'}else{chooseEnvironment(world);prepareHDR(world)}total=300;pace='HIGH';$('bossName').textContent='CRYSTAL GUARDIAN';$('victoryText').textContent='ALL MOVES UNLOCKED · ELITE RUNNER';$('headline').textContent='EVOLUTION PROTOCOL';for(const e of events)if(e.obj)releaseObstacle(e.obj);activeActors.clear();const plan=planEpisode(total,pace);events=plan.events;gapTimes=plan.gaps;counts={};avatarPose=null;avatarLast=-1;avatarKey='';$('results').hidden=true;$('originalInputs').hidden=false;$('settings').hidden=false;$('assetState').hidden=false;$('edition').hidden=false;$('stats').hidden=false;$('hud').classList.remove('finished');$('chapter').classList.remove('show');destroyed=0;strikes=0;score=0;chain=0;lastStrike=-99;notice='';noticeUntil=-1;debris.length=0;fragMesh.count=0;shockPool.forEach(r=>{r.born=-100;r.o.visible=false});bossTotal=events.filter(e=>e.boss&&isStrike(e)).length;bossHits=0;combo=0;lastHit=-1;burst=-100;lastZone=-1;chapterUntil=-1;segments.forEach(s=>s.idx=null);startAt=performance.now();lastTime=0;playing=true;bossHolder.visible=false;boss.rotation.set(0,0,0);setActorPose(boss,'idle');guardianArmor.visible=world==='reactor';boss.visible=world==='reactor';Object.entries(specialBosses).forEach(([id,o])=>{o.visible=id===world;o.rotation.set(0,0,0)});$('menu').style.display='none';$('stop').hidden=false;resize()}
 let chapterUntil=-1;
 function clockText(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
