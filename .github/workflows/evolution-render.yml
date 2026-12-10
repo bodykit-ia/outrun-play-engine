@@ -1,5 +1,8 @@
 name: Evolution Protocol 3.2 capture
 on:
+  push:
+    paths:
+      - '.github/workflows/evolution-render.yml'
   workflow_dispatch:
     inputs:
       full:
