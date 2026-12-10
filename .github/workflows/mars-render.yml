@@ -1,0 +1,64 @@
+name: Mars mission render
+on:
+  workflow_dispatch:
+    inputs:
+      fps:
+        description: Frames per second
+        type: choice
+        options: ['60', '30']
+        default: '60'
+  push:
+    paths:
+      - '.github/workflows/mars-render.yml'
+      - 'engine-mars.js'
+      - 'mars*.mjs'
+      - 'mars.html'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      MARS_FPS: ${{ inputs.fps || '60' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static and timing checks
+        run: |
+          node --check engine-mars.js
+          node --check mars-visuals.mjs
+          node --check mars-render.mjs
+          node mars-test.mjs
+      - name: Install free browser and video encoder
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Browser smoke tests
+        run: node mars-render.mjs --smoke
+      - name: Render full episode
+        run: node mars-render.mjs
+      - name: Verify decoded MP4
+        run: |
+          ffprobe -v error -show_streams -show_format -of json artifacts/MISSION_TO_MARS.mp4 > artifacts/metadata.json
+          python3 -c 'import json,os; d=json.load(open("artifacts/metadata.json")); s=next(x for x in d["streams"] if x["codec_type"]=="video"); assert (s["width"],s["height"])==(1920,1080); assert abs(float(d["format"]["duration"])-240)<0.1; assert s["avg_frame_rate"]==os.environ["MARS_FPS"]+"/1"; assert int(s["nb_frames"])==240*int(os.environ["MARS_FPS"])'
+          ffmpeg -v error -xerror -i artifacts/MISSION_TO_MARS.mp4 -f null -
+      - name: Upload verified MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: MISSION_TO_MARS-FHD-${{ env.MARS_FPS }}FPS
+          path: |
+            artifacts/MISSION_TO_MARS.mp4
+            artifacts/metadata.json
+          if-no-files-found: error
+      - name: Upload smoke frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mars-smoke-frames
+          path: artifacts/smoke-*.png
+          if-no-files-found: ignore
