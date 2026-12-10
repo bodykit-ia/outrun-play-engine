@@ -120,6 +120,11 @@ function drone(big=false){
  for(const q of [-1,1]){const wing=box(g,dronePlate,q*.55,0,0,.83,.14,.27);wing.rotation.z=q*.10;const h=new T.Group();g.add(h);h.position.set(q*.94,.08,0);const ring=mesh(h,rotorGeo,metal,0,0,0,1,1,1);ring.rotation.x=Math.PI/2;const blade=new T.Group();h.add(blade);box(blade,grate,0,0,0,.64,.035,.075);box(blade,grate,0,0,0,.075,.035,.64);rotors.push(blade);box(g,cyan,q*.62,.09,.13,.32,.045,.045)}
  g.userData.rotors=rotors;if(big)g.scale.setScalar(1.65);return g
 }
+const guardianArmor=new T.Group();bossHolder.add(guardianArmor);
+const armorPlates=[];
+for(const q of [-1,1]){const shield=new T.Group();guardianArmor.add(shield);shield.position.set(q*1.95,2.5,-.05);const shell=mesh(shield,shellGeo,dronePlate,0,0,0,.62,1.05,.34);shell.rotation.z=q*.2;const core=mesh(shield,sphere,danger,0,.15,.32,.2,.3,.08);const trimBar=box(shield,metal,0,-.55,.18,.44,.15,.3);const fin=mesh(shield,cone,metal,q*.22,.95,0,.28,.7,.25);fin.rotation.z=-q*.32;armorPlates.push(shield)}
+const shieldRing=mesh(guardianArmor,new T.TorusGeometry(2.5,.075,6,40),violet,0,2.6,-.6,1,1,1);
+const threatRing=mesh(guardianArmor,new T.TorusGeometry(2.8,.07,6,40),danger,0,.08,0,1,1,1);threatRing.rotation.x=-Math.PI/2;threatRing.visible=false;
 const chaseDrone=drone(true);scene.add(chaseDrone);chaseDrone.visible=false;
 const chaseEscort=drone();scene.add(chaseEscort);chaseEscort.visible=false;
 function animateDrone(d,t){d.userData.rotors.forEach((o,i)=>o.rotation.y=t*(i? -24:24))}
@@ -132,7 +137,7 @@ const zones=['REACTOR RUN','INFERNO SKYBRIDGE','GUARDIAN ARENA'];
 const zoneAt=t=>t<Math.min(total*.25,(total-20)*.4)?0:t<total-20?1:2;
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio($('quality').value==='high'?Math.min(devicePixelRatio,1.65):$('quality').value==='low'?.75:Math.min(devicePixelRatio,1.15));renderer.setSize(w,h,false)}
 window.addEventListener('resize',resize);$('quality').addEventListener('change',resize);resize();
-function start(){total=Number($('duration').value);pace=$('pace').value;for(const e of events)if(e.obj)releaseObstacle(e.obj);activeActors.clear();const plan=planEpisode(total,pace);events=plan.events;gapTimes=plan.gaps;counts={};bossTotal=events.filter(e=>e.boss&&e.type==='PUNCH').length;bossHits=0;combo=0;lastHit=-1;burst=-100;lastZone=-1;segments.forEach(s=>s.idx=null);startAt=performance.now();lastTime=0;playing=true;bossHolder.visible=false;boss.rotation.set(0,0,0);setActorPose(boss,'idle');$('menu').style.display='none';$('stop').hidden=false;resize()}
+function start(){total=Number($('duration').value);pace=$('pace').value;for(const e of events)if(e.obj)releaseObstacle(e.obj);activeActors.clear();const plan=planEpisode(total,pace);events=plan.events;gapTimes=plan.gaps;counts={};bossTotal=events.filter(e=>e.boss&&e.type==='PUNCH').length;bossHits=0;combo=0;lastHit=-1;burst=-100;lastZone=-1;segments.forEach(s=>s.idx=null);startAt=performance.now();lastTime=0;playing=true;bossHolder.visible=false;boss.rotation.set(0,0,0);setActorPose(boss,'idle');guardianArmor.visible=true;$('menu').style.display='none';$('stop').hidden=false;resize()}
 function end(complete){playing=false;bossHolder.visible=false;$('boss').style.display='none';$('menu').style.display='grid';$('stop').hidden=true;$('headline').textContent=complete?'MISSION COMPLETE':'MISSION STOPPED';$('stats').textContent=complete?'GUARDIAN DEFEATED • PLANNED MOVES\n'+Object.entries(counts).map(([k,v])=>k+': '+v).join('  ·  ')+'\nCounts represent scripted moves, not measured performance.':'Select a duration to start again.';$('start').textContent='PLAY AGAIN'}
 $('start').onclick=start;$('stop').onclick=()=>end(false);$('start').textContent='LOADING 3D MODEL…';loadRobot().finally(()=>{$('start').disabled=false;$('start').textContent='START MISSION'});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)end(false)});
 function update(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;frames++;if(now-fpsTime>1000){$('fps').textContent=Math.round(frames*1000/(now-fpsTime))+' FPS';fpsTime=now;frames=0}
@@ -156,6 +161,7 @@ const look=positionOn(speedS+(bossPhase?8:11),x*.45,bossPhase?2.3:1.65);look.y=T
 handL.position.set(-.72,-.68,-1.05+.05*Math.sin(t*9));handR.position.set(.72,-.68,-1.05-.05*Math.sin(t*9));if(move==='REACH UP'||move==='STAR POSE'){for(const h of [handL,handR]){h.position.y+=impact*.65;h.position.x*=move==='STAR POSE'?1+impact*.9:1-impact*.3}}if(move==='PUNCH'){const h=events.indexOf(near)%2?handL:handR;h.position.z-=impact*1.3;h.position.x*=1-impact*.5;h.position.y+=impact*.3}
 bossHolder.visible=bossPhase;if(bossPhase){
  const dead=bossHits>=bossTotal,attack=!dead&&near&&near.boss&&(near.type==='DUCK'||near.type.startsWith('DODGE')),hitAge=t-burst;
+ guardianArmor.visible=!dead;shieldRing.rotation.z=t*.65;armorPlates.forEach((s,i)=>{const q=i?1:-1;s.position.x=q*(1.95+(attack?.35*impact:0));s.rotation.z=q*(.1+.12*Math.sin(t*3+i));s.position.y=2.5+.13*Math.sin(t*3+i)});threatRing.visible=!!attack;threatRing.scale.setScalar(attack?1+.15*impact:1);
  bossHolder.position.copy(positionOn(arenaS+5.8-(attack?impact*1.05:0)+(hitAge>=0&&hitAge<.42&&!dead?Math.sin(hitAge/.42*Math.PI)*.65:0),dead?0:Math.sin(t*1.35)*.38,.05));
  bossHolder.rotation.z=dead&&!boss.userData.imported?Math.min(1.45,Math.max(0,hitAge)*2):0;
  if(!dead){setActorPose(boss,attack?'punch':'idle');if(boss.userData.action)boss.userData.action.setEffectiveTimeScale(attack?1.35:1);boss.rotation.z=hitAge>=0&&hitAge<.42?.09*Math.sin(hitAge*8):0;boss.userData.arms.forEach((a,i)=>a.rotation.x=attack?-.9*impact:.24*Math.sin(t*3+i*2));}
