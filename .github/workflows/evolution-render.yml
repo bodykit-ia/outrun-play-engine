@@ -1,0 +1,49 @@
+name: Evolution Protocol 3.2 capture
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Render final MP4s (requires verified original avatar manifest)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static checks
+        run: |
+          node --check engine-3.2-evolution.js
+          node --check evolution-render.mjs
+      - name: Install browser and encoder
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Browser smoke tests
+        run: node evolution-render.mjs --smoke
+      - name: Render final episode
+        if: inputs.full
+        run: node evolution-render.mjs
+      - name: Verify decoded MP4s
+        if: inputs.full
+        run: |
+          for f in artifacts/*.mp4; do
+            ffprobe -v error -show_streams -show_format -of json "$f" > "$f.json"
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=d["streams"][0]; assert len(d["streams"])==1; assert s["codec_name"]=="h264"; assert (s["width"],s["height"])==(1920,1080); assert s["avg_frame_rate"]=="60/1"; assert int(s["nb_frames"])==18000; assert abs(float(d["format"]["duration"])-300)<0.001' "$f.json"
+            ffmpeg -v error -xerror -i "$f" -f null -
+          done
+      - name: Upload diagnostics and verified outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EVOLUTION-PROTOCOL-3.2
+          path: artifacts/
+          if-no-files-found: ignore
