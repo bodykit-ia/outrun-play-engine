@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.5 — Hyper Chase**
+**Version 0.6 — Impact Protocol**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -39,3 +39,8 @@ RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversi
 - Analytic distance/time mapping keeps obstacles and lava gaps aligned with variable speed. Two rhythm options, progressive exercise density, short alternating punch combos, and separate slower whole-body intervals.
 - Animated flying drone targets and scripted lateral chase flybys, simulated pursuit distance HUD, guardian energy armor and attack telegraph. Preserves prior procedural fallback and animated imported robot.
 - JS syntax and timeline calculations checked for 60/240/300 seconds and both intensities. HIGH schedules 20/81/101 actions respectively; minimum interval between running-stage actions is approximately 2.49 s; 1.5 s intervals are reserved for boss punch combinations. All gap centers aligned to deck sections in numeric tests. No real motion sensing; Safari visuals and sustained performance require device validation. Use comfortable movement speed, low-impact alternatives and adequate space.
+
+## V0.6
+- Three destructible targets: cargo crates, drones and robots. Scripted impacts hide targets and spawn rotating 3D debris with ballistic trajectories and fading shock rings. Debris pool is limited to 96 instanced fragments, not mesh-specific fracture simulation.
+- Alternating left/right punch cues; selected HIGH boss strikes are hooks, with distinct arm motion. Moving barriers slide into place ahead of the scheduled dodge/duck. Scripted score, strike count, destruction notices and end-of-mission target totals.
+- Preserves HIGH/ STANDARD speed and existing episode duration options. Syntax and timeline checks for all six duration/intensity combinations passed; HIGH 4-minute plan has 81 actions including 32 strikes and 26 ordinary targets (9 crates, 8 drones, 9 robots), plus final guardian, and 6 moving obstacles. No physical input sensing. WebGL rendering, visual quality, and sustained mobile FPS still require device verification.
