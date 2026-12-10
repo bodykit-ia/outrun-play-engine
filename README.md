@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.8 — World Select**
+**Version 0.9 — Realism Edition**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -55,3 +55,8 @@ RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversi
 - Select from Reactor Escape, Alien Invasion and The Ghost Pirate, each with a separate three-zone sequence, route profile, exercise pattern, scenery and finale. Alien scenery features hive pods, organic ribs, acid surface and a procedural alien boss. Pirate scenery uses wooden decks, barrels, sails, cannons, sea and a procedural ghost captain. Reactor retains the imported animated robot with fallback.
 - Alternative worlds use procedural mesh assets and simple joint animations, not externally sourced AAA environments; shared drones, silhouette walls, and destruction mechanics remain. No audio or direct MP4 export yet.
 - All 18 mission/duration/intensity schedules checked for timing and gap alignment. Syntax and DOM wiring checked. Actual Safari rendering, sustained FPS and graphical appearance remain unverified on target device.
+
+## V0.9 — Realism Edition
+- Adds optional photographic PBR color, OpenGL normal and roughness maps from Poly Haven at 1K resolution. Selected assets: [Metal Plate](https://polyhaven.com/a/metal_plate), [Wood Planks](https://polyhaven.com/a/wood_planks), [Rock Boulder Cracked](https://polyhaven.com/a/rock_boulder_cracked), CC0. Browser loads them from the public CDN; built-in textures remain available if a request fails. The menu shows confirmed loaded sets. Live CDN requests and actual rendered quality have not been verified on Safari.
+- Moving directional shadows, 512/1024 shadow map resolutions in Balanced/High; low disables shadows and optional atmospheric particles. Higher-detail rocky geometry, cinematic lighting, procedural cloud cover and particles, water/acid surface shader with Fresnel-like reflection and foam, lava shader with animated turbulence and distance fog. These are approximations, not ray-traced reflections or full fluid simulation.
+- Keeps the three selectable missions, exercise schedules and the existing separate Mars link. Syntax, static DOM identifiers and 18 timeline combinations checked. Actual visual quality, shader compilation, asset downloads and sustained device FPS require real browser testing. No video export in this release.
