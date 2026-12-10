@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.6 — Impact Protocol**
+**Version 0.7 — Tactical HUD**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -44,3 +44,9 @@ RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversi
 - Three destructible targets: cargo crates, drones and robots. Scripted impacts hide targets and spawn rotating 3D debris with ballistic trajectories and fading shock rings. Debris pool is limited to 96 instanced fragments, not mesh-specific fracture simulation.
 - Alternating left/right punch cues; selected HIGH boss strikes are hooks, with distinct arm motion. Moving barriers slide into place ahead of the scheduled dodge/duck. Scripted score, strike count, destruction notices and end-of-mission target totals.
 - Preserves HIGH/ STANDARD speed and existing episode duration options. Syntax and timeline checks for all six duration/intensity combinations passed; HIGH 4-minute plan has 81 actions including 32 strikes and 26 ordinary targets (9 crates, 8 drones, 9 robots), plus final guardian, and 6 moving obstacles. No physical input sensing. WebGL rendering, visual quality, and sustained mobile FPS still require device verification.
+
+## V0.7
+- Redesigned upper HUD with angular panels, progress and pursuit icons, time remaining, animated cue meter, level-transition banners and score. English interface.
+- Original articulated SVG athlete with 12 pose states (run, jump, duck, squat, left/right dodge, reach up, star pose, left/right punch, left/right hook) and interpolated motion. Not a photorealistic 3D avatar.
+- End screen reports scripted mission time, score, jumps, punches, dodges, ducks/squats, body poses, targets and virtual distance, with replay or mission selection.
+- Prior speed, duration options and combat systems retained. Syntax, static DOM identifiers and avatar pose structure checked; Safari visual and performance testing remains necessary. No actual user exercise tracking.
