@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.4 — Inferno Skybridge**
+**Version 0.5 — Hyper Chase**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -33,3 +33,9 @@ RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversi
 - Animated lava plane below the bridge, suspension cables and cavern scenery.
 - Separate circular stationary guardian arena, reactor and illuminated rings. Preserves imported animated robot with fallback.
 - JavaScript syntax checked; numeric route slope and continuity checked for all three durations. Safari WebGL rendering, exercise timing and sustained FPS are not yet verified on-device.
+
+## V0.5
+- HIGH (default) accelerates from 11 to 15.5 scene units/s before slowing into the arena; STANDARD uses 9 to 11.5. Speed HUD assumes scene units are meters. Displayed speed is virtual, not actual exercise speed.
+- Analytic distance/time mapping keeps obstacles and lava gaps aligned with variable speed. Two rhythm options, progressive exercise density, short alternating punch combos, and separate slower whole-body intervals.
+- Animated flying drone targets and scripted lateral chase flybys, simulated pursuit distance HUD, guardian energy armor and attack telegraph. Preserves prior procedural fallback and animated imported robot.
+- JS syntax and timeline calculations checked for 60/240/300 seconds and both intensities. HIGH schedules 20/81/101 actions respectively; minimum interval between running-stage actions is approximately 2.49 s; 1.5 s intervals are reserved for boss punch combinations. All gap centers aligned to deck sections in numeric tests. No real motion sensing; Safari visuals and sustained performance require device validation. Use comfortable movement speed, low-impact alternatives and adequate space.
