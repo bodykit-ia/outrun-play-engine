@@ -1,6 +1,6 @@
 # OUTRUN PLAY ENGINE
 
-**Version 0.7 — Tactical HUD**
+**Version 0.8 — World Select**
 
 Mobile-first scripted 3D fitness episode prototype for OUTRUN PLAY FITNESS. Three.js 0.160.1, WebGL, HTML and JavaScript. No paid services or API keys. Internet access is needed for the pinned Three.js CDN module.
 
@@ -50,3 +50,8 @@ RobotExpressive — Tomás Laulhé (Quaternius), modifications and glTF conversi
 - Original articulated SVG athlete with 12 pose states (run, jump, duck, squat, left/right dodge, reach up, star pose, left/right punch, left/right hook) and interpolated motion. Not a photorealistic 3D avatar.
 - End screen reports scripted mission time, score, jumps, punches, dodges, ducks/squats, body poses, targets and virtual distance, with replay or mission selection.
 - Prior speed, duration options and combat systems retained. Syntax, static DOM identifiers and avatar pose structure checked; Safari visual and performance testing remains necessary. No actual user exercise tracking.
+
+## V0.8
+- Select from Reactor Escape, Alien Invasion and The Ghost Pirate, each with a separate three-zone sequence, route profile, exercise pattern, scenery and finale. Alien scenery features hive pods, organic ribs, acid surface and a procedural alien boss. Pirate scenery uses wooden decks, barrels, sails, cannons, sea and a procedural ghost captain. Reactor retains the imported animated robot with fallback.
+- Alternative worlds use procedural mesh assets and simple joint animations, not externally sourced AAA environments; shared drones, silhouette walls, and destruction mechanics remain. No audio or direct MP4 export yet.
+- All 18 mission/duration/intensity schedules checked for timing and gap alignment. Syntax and DOM wiring checked. Actual Safari rendering, sustained FPS and graphical appearance remain unverified on target device.
